@@ -20,7 +20,9 @@ const getUserById = async (userId) => {
 }
 
 onMounted(() => {
-  console.log(auth.currentUser)
+  onAuthStateChanged(auth, async () => {
+     console.log(auth.currentUser)
+  })
 })
 </script>
 <template>
@@ -307,3 +309,4 @@ onMounted(() => {
   </body>
 </template>
 <style scoped></style>
+
