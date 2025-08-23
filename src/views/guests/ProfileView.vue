@@ -1,13 +1,35 @@
 <script setup>
-import router from '@/router'
+import{ref, onMounted} from 'vue'
+import { auth } from '@/config/firebaseConfig'
+
+const getUserById = async (userId) => {
+  try {
+    const docRef = doc(db, "users", userId);
+    const docSnap = await getDoc(docRef);
+    
+    if (docSnap.exists()) {
+      console.log("Document data:", docSnap.data());
+      return { id: docSnap.id, ...docSnap.data() };
+    } else {
+      console.log("No such document!");
+      return null;
+    }
+  } catch (error) {
+    console.error("Error getting document: ", error);
+  }
+}
+
+onMounted(() => {
+  console.log(auth.currentUser)
+})
 </script>
 <template>
-  <body class="bg-gray-100 text-gray-800 antialiased">
+<body class="bg-gray-100 text-gray-800 antialiased">
     <!-- Top Navigation -->
     <header class="bg-white border-b shadow-sm fixed top-0 inset-x-0 z-50">
       <div class="max-w-7xl mx-auto h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8">
         <div class="flex items-center space-x-4">
-          <router-link to="/feed" class="text-2xl font-bold text-indigo-600">feed</router-link>
+          <a href="feed.html" class="text-2xl font-bold text-indigo-600">EduConnect</a>
           <div class="hidden md:block">
             <input
               type="text"
@@ -25,19 +47,10 @@ import router from '@/router'
                 class="w-8 h-8 rounded-full"
               />
             </button>
-            <div
-              id="profile-dropdown"
-              class="hidden absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg py-2 z-10"
-            >
-              <router-link to="profile.html" class="block px-4 py-2 text-gray-600 hover:bg-gray-100"
-                >View Profile</router-link
-              >
-              <router-link to="#settings" class="block px-4 py-2 text-gray-600 hover:bg-gray-100"
-                >Settings</router-link
-              >
-              <router-link to="#logout" class="block px-4 py-2 text-gray-600 hover:bg-gray-100"
-                >Log Out</router-link
-              >
+            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg py-2 z-10">
+              <a href="profile.html" class="block px-4 py-2 text-gray-600 hover:bg-gray-100">View Profile</a>
+              <a href="#settings" class="block px-4 py-2 text-gray-600 hover:bg-gray-100">Settings</a>
+              <a href="#logout" class="block px-4 py-2 text-gray-600 hover:bg-gray-100">Log Out</a>
             </div>
           </div>
         </div>
@@ -49,110 +62,38 @@ import router from '@/router'
         <div>
           <h3 class="text-lg font-semibold mb-4">Navigation</h3>
           <nav class="space-y-2">
-            <router-link to="/feed" class="flex items-center text-gray-600 hover:text-indigo-600">
-              <svg
-                class="w-5 h-5 mr-2"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M8 17l4-4-4-4m8 8l-4-4 4-4"
-                />
+            <a href="feed.html" class="flex items-center text-gray-600 hover:text-indigo-600">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 17l4-4-4-4m8 8l-4-4 4-4" />
               </svg>
               Feed
-            </router-link>
-            <router-link
-              to="/communities"
-              class="flex items-center text-gray-600 hover:text-indigo-600"
-            >
-              <svg
-                class="w-5 h-5 mr-2"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1M3 8a4 4 0 014-4 4 4 0 014 4v4a4 4 0 01-4 4 4 4 0 01-4-4V8zM17 8a4 4 0 00-4-4 4 4 0 00-4 4v4a4 4 0 004 4 4 4 0 004-4V8z"
-                />
+            </a>
+            <router-link to="/communities" class="flex items-center text-gray-600 hover:text-indigo-600">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-4-4h-1M9 20H4v-2a4 4 0 014-4h1M3 8a4 4 0 014-4 4 4 0 014 4v4a4 4 0 01-4 4 4 4 0 01-4-4V8zM17 8a4 4 0 00-4-4 4 4 0 00-4 4v4a4 4 0 004 4 4 4 0 004-4V8z" />
               </svg>
               Communities
             </router-link>
-            <router-link
-              to="/assignments"
-              class="flex items-center text-gray-600 hover:text-indigo-600"
-            >
-              <svg
-                class="w-5 h-5 mr-2"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M9 12h6m2 4H7m4 4h2M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"
-                />
-              </svg>
-              Assignments
-            </router-link>
-            <router-link to="/events" class="flex items-center text-gray-600 hover:text-indigo-600">
-              <svg
-                class="w-5 h-5 mr-2"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M8 7V3m8 4V3M3 11h18M5 19h14a2 2 0 002-2V7H3v10a2 2 0 002 2z"
-                />
+            <router-link to="/assignments" class="flex items-center text-gray-600 hover:text-indigo-600">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m2 4H7m4 4h2M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z" />
+              </svg>Assignments</router-link>
+            <a href="#" class="flex items-center text-gray-600 hover:text-indigo-600">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M3 11h18M5 19h14a2 2 0 002-2V7H3v10a2 2 0 002 2z" />
               </svg>
               Events
-            </router-link>
+            </a>
             <router-link to="/chat" class="flex items-center text-gray-600 hover:text-indigo-600">
-              <svg
-                class="w-5 h-5 mr-2"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
-                />
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
               </svg>
               Chat
             </router-link>
             <router-link to="/profile" class="flex items-center text-indigo-600 font-medium">
-              <svg
-                class="w-5 h-5 mr-2"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M5.121 17.804A9 9 0 1118.878 6.196a9 9 0 01-13.757 11.608z"
-                />
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                />
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A9 9 0 1118.878 6.196a9 9 0 01-13.757 11.608z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
               Profile
             </router-link>
@@ -189,27 +130,34 @@ import router from '@/router'
             <div>
               <span class="text-sm text-gray-600">Manila, Philippines</span>
             </div>
-            <button
-              class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 text-sm"
-            >
-              Edit Profile
-            </button>
+            <button class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 text-sm">Edit Profile</button>
           </div>
         </div>
         <!-- About Section -->
         <section class="bg-white rounded-lg shadow p-6">
           <h3 class="text-lg font-semibold mb-4">About</h3>
           <p class="text-gray-700 mb-4">
-            I’m a third‑year computer science student passionate about artificial intelligence and
-            machine learning. In my spare time I enjoy participating in hackathons, building
-            open‑source projects, and teaching coding to younger students.
+            I’m a third‑year computer science student passionate about artificial
+            intelligence and machine learning.  In my spare time I enjoy
+            participating in hackathons, building open‑source projects, and
+            teaching coding to younger students.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-700">
-            <div><span class="font-medium">Major:</span> Computer Science</div>
-            <div><span class="font-medium">Year:</span> Junior (Class of 2026)</div>
-            <div><span class="font-medium">Email:</span> alex.johnson@example.edu</div>
-            <div><span class="font-medium">Interests:</span> AI, Robotics, Music</div>
-            <div><span class="font-medium">Skills:</span> Python, C++, React</div>
+            <div>
+              <span class="font-medium">Major:</span> Computer Science
+            </div>
+            <div>
+              <span class="font-medium">Year:</span> Junior (Class of 2026)
+            </div>
+            <div>
+              <span class="font-medium">Email:</span> alex.johnson@example.edu
+            </div>
+            <div>
+              <span class="font-medium">Interests:</span> AI, Robotics, Music
+            </div>
+            <div>
+              <span class="font-medium">Skills:</span> Python, C++, React
+            </div>
           </div>
         </section>
         <!-- Recent Posts -->
@@ -230,13 +178,7 @@ import router from '@/router'
                     <span class="text-sm text-gray-500">Posted 3 days ago</span>
                   </div>
                   <button class="text-gray-400 hover:text-gray-600">
-                    <svg
-                      class="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <circle cx="12" cy="12" r="1" />
                       <circle cx="19" cy="12" r="1" />
                       <circle cx="5" cy="12" r="1" />
@@ -244,34 +186,19 @@ import router from '@/router'
                   </button>
                 </div>
                 <p class="mt-2 text-gray-700">
-                  Just completed building a chatbot using natural language processing! Excited to
-                  integrate it into our study group platform.
+                  Just completed building a chatbot using natural language
+                  processing!  Excited to integrate it into our study group
+                  platform.
                 </p>
                 <div class="mt-3 flex space-x-6 text-sm text-gray-600">
                   <button class="flex items-center hover:text-indigo-600">
-                    <svg
-                      class="w-5 h-5 mr-1"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M14 9l3-3 3 3m0 6l-3 3-3-3M3 12h12"
-                      />
+                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14 9l3-3 3 3m0 6l-3 3-3-3M3 12h12" />
                     </svg>
                     24 Likes
                   </button>
                   <button class="flex items-center hover:text-indigo-600">
-                    <svg
-                      class="w-5 h-5 mr-1"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path
                         stroke-linecap="round"
                         stroke-linejoin="round"
@@ -299,13 +226,7 @@ import router from '@/router'
                     <span class="text-sm text-gray-500">Posted 1 week ago</span>
                   </div>
                   <button class="text-gray-400 hover:text-gray-600">
-                    <svg
-                      class="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <circle cx="12" cy="12" r="1" />
                       <circle cx="19" cy="12" r="1" />
                       <circle cx="5" cy="12" r="1" />
@@ -313,34 +234,18 @@ import router from '@/router'
                   </button>
                 </div>
                 <p class="mt-2 text-gray-700">
-                  Thanks to everyone who came to my workshop on deep learning! It was a great
-                  turnout and I hope you all found it useful.
+                  Thanks to everyone who came to my workshop on deep learning!  It
+                  was a great turnout and I hope you all found it useful.
                 </p>
                 <div class="mt-3 flex space-x-6 text-sm text-gray-600">
                   <button class="flex items-center hover:text-indigo-600">
-                    <svg
-                      class="w-5 h-5 mr-1"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M14 9l3-3 3 3m0 6l-3 3-3-3M3 12h12"
-                      />
+                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14 9l3-3 3 3m0 6l-3 3-3-3M3 12h12" />
                     </svg>
                     43 Likes
                   </button>
                   <button class="flex items-center hover:text-indigo-600">
-                    <svg
-                      class="w-5 h-5 mr-1"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path
                         stroke-linecap="round"
                         stroke-linejoin="round"
