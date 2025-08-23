@@ -1,6 +1,8 @@
 <script setup>
-import{ref, onMounted} from 'vue'
+import {ref, onMounted} from 'vue'
 import { auth } from '@/config/firebaseConfig'
+import {onAuthStateChanged} from 'firebase/auth'
+import {doc, getDoc} from 'firebase/firestore'
 
 const getUserById = async (userId) => {
   try {
@@ -309,4 +311,5 @@ onMounted(() => {
   </body>
 </template>
 <style scoped></style>
+
 
